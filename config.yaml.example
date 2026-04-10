@@ -1,0 +1,17 @@
+# Keylol 慈善包采集配置
+# 复制此文件为 config.yaml，填入你的 cookie 即可使用
+
+# 从浏览器复制你的 cookie 字符串
+# 获取方式：F12 → Network → 点击请求 → Request Headers → Cookie 整行复制
+cookie: ""
+
+# 数据输出目录
+output_dir: "raw/keylol"
+
+# 采集设置
+scrape:
+  forum_fid: 271              # 慈善包板块 ID
+  max_list_pages: 10          # 列表最多翻几页
+  max_comment_count: 100      # 每帖最多抓几条评论
+  request_delay: 0.6          # 请求间隔（秒）
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Keylol 慈善包采集</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F0F0F0;--fg:#121212;--red:#D02020;--blue:#1040C0;--yellow:#F0C020;--border:#121212;--muted:#E0E0E0;--white:#FFF;--s1:#FFF;--s2:#E8E8E8;--font:'Outfit',system-ui,sans-serif;--bdr:2px solid var(--border);--bdr2:4px solid var(--border);--sh:3px 3px 0 0 var(--fg);--sh2:6px 6px 0 0 var(--fg);--tr:200ms ease-out}
+[data-theme=dark]{--bg:#18181b;--fg:#e4e4e7;--red:#ef4444;--blue:#3b82f6;--yellow:#eab308;--border:#3f3f46;--muted:#27272a;--white:#1c1c1f;--s1:#232326;--s2:#2c2c30;--sh:3px 3px 0 0 #3f3f46;--sh2:6px 6px 0 0 #3f3f46;--bdr:2px solid #3f3f46;--bdr2:4px solid #3f3f46}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:var(--font);font-size:14px;color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+
+.titlebar{display:flex;align-items:center;height:40px;background:var(--fg);color:var(--bg);padding:0 16px;flex-shrink:0;user-select:none;gap:12px}
+.titlebar-left{display:flex;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%}.dot-r{background:var(--red)}.dot-b{background:var(--blue)}.dot-y{background:var(--yellow)}
+.titlebar-title{flex:1;font-weight:900;font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.theme-btn{background:var(--yellow);color:var(--fg);border:none;width:28px;height:28px;font-size:14px;cursor:pointer;font-weight:900;transition:all var(--tr)}
+.theme-btn:hover{transform:scale(1.1)}
+
+.main{flex:1;min-height:0;overflow-y:auto;padding:20px 24px 32px;display:flex;flex-direction:column;gap:16px}
+
+.card{background:var(--s1);border:var(--bdr2);padding:16px 18px;box-shadow:var(--sh2);position:relative}
+.card::before{content:'';position:absolute;top:-4px;left:-4px;width:12px;height:12px;background:var(--red)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-head h2{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.12em}
+.card-log{flex:1;min-height:0;display:flex;flex-direction:column}
+
+.input{width:100%;height:36px;padding:0 12px;border:var(--bdr);background:var(--s1);color:var(--fg);font-family:var(--font);font-size:13px;font-weight:500;outline:none;transition:border-color var(--tr)}
+.input:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.input::placeholder{color:var(--fg);opacity:.3}
+.input-date{width:150px;height:36px}
+
+.hint{font-size:11px;opacity:.45;margin-top:6px;font-weight:500}
+
+.label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;display:block}
+.row{margin-bottom:12px}
+.row:last-child{margin-bottom:0}
+.row-input{display:flex;gap:8px}
+.row-input .input{flex:1}
+
+.date-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;border:var(--bdr);background:var(--s1);color:var(--fg);font-family:var(--font);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;box-shadow:var(--sh);transition:all var(--tr)}
+.btn:hover{background:var(--muted)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-sm{height:30px;padding:0 12px;font-size:11px}
+.btn-primary{background:var(--blue);color:var(--white);border-color:var(--blue)}
+.btn-primary:hover{opacity:.9}
+.btn-yellow{background:var(--yellow);color:var(--fg);border-color:var(--yellow)}
+.btn-red{background:var(--red);color:var(--white);border-color:var(--red)}
+.btn-date{height:30px;padding:0 14px;font-size:11px}
+.btn-date.active{background:var(--blue);color:var(--white);border-color:var(--blue)}
+
+.actions{display:flex;align-items:center;gap:10px}
+.status{margin-left:auto;font-size:12px;font-weight:600;opacity:.5}
+
+.log{flex:1;min-height:0;overflow-y:auto;background:var(--fg);color:var(--bg);padding:12px 14px;font-family:'Courier New',monospace;font-size:11px;line-height:1.7;border:var(--bdr)}
+.log .log-error{color:var(--red)}
+.log .log-warning{color:var(--yellow)}
+.log .log-info{color:var(--bg)}
+
+.toast{position:fixed;top:12px;right:12px;padding:10px 18px;background:var(--blue);color:var(--white);font-size:13px;font-weight:700;border:var(--bdr);box-shadow:var(--sh);z-index:999;animation:slideIn .3s ease}
+.toast.error{background:var(--red)}
+.toast.success{background:#16a34a}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="titlebar">
+    <div class="titlebar-left"><span class="dot dot-r"></span><span class="dot dot-b"></span><span class="dot dot-y"></span></div>
+    <div class="titlebar-title">Keylol 慈善包采集</div>
+    <button class="theme-btn" id="themeBtn" title="切换主题">☀</button>
+  </div>
+  <div class="main">
+    <section class="card">
+      <div class="card-head"><h2>Cookie</h2></div>
+      <input type="password" id="cookieInput" class="input" placeholder="粘贴浏览器 Cookie，或点击自动获取">
+      <p class="hint">获取方式：F12 → Network → 点击请求 → Request Headers → Cookie 整行复制</p>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>设置</h2></div>
+      <div class="row">
+        <label class="label">保存路径</label>
+        <div class="row-input">
+          <input type="text" id="outputInput" class="input" readonly>
+          <button class="btn btn-sm" id="chooseFolderBtn">📂 选择</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="label">采集日期</label>
+        <div class="date-group">
+          <button class="btn btn-date active" data-date="today">今天</button>
+          <button class="btn btn-date" data-date="yesterday">昨天</button>
+          <input type="date" id="customDate" class="input input-date">
+        </div>
+      </div>
+    </section>
+    <div class="actions">
+      <button class="btn btn-primary" id="startBtn">▶ 开始采集</button>
+      <button class="btn" id="openBtn" disabled>📂 打开目录</button>
+      <span class="status" id="statusText">就绪</span>
+    </div>
+    <section class="card card-log">
+      <div class="card-head"><h2>日志</h2></div>
+      <div class="log" id="logArea"></div>
+    </section>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// --- State ---
+let selectedDate = 'today';
+let lastDate = '';
+
+function getDateStr() {
+  if (selectedDate === 'today') return new Date().toISOString().slice(0, 10);
+  if (selectedDate === 'yesterday') {
+    const d = new Date(); d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+  return $('#customDate').value || new Date().toISOString().slice(0, 10);
+}
+
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function appendLog(level, msg) {
+  const el = $('#logArea');
+  const line = document.createElement('div');
+  line.className = 'log-' + level;
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// --- Events from Python ---
+window._onLog = function(data) {
+  appendLog(data.level, data.msg);
+};
+
+window._onEvent = function(event, data) {
+  if (event === 'scrape-done') {
+    $('#startBtn').disabled = false;
+    $('#startBtn').textContent = '▶ 开始采集';
+    if (data.success) {
+      $('#statusText').textContent = '✅ ' + data.date + ' 采集完成';
+      $('#openBtn').disabled = false;
+      lastDate = data.date;
+      toast('采集完成', 'success');
+    } else {
+      $('#statusText').textContent = '❌ 采集失败';
+      toast('采集失败，请查看日志', 'error');
+    }
+  }
+};
+
+// --- Init ---
+async function init() {
+  // Load config
+  const cfg = JSON.parse(await pywebview.api.get_config());
+  if (cfg.cookie) $('#cookieInput').value = cfg.cookie;
+  if (cfg.output_dir) $('#outputInput').value = cfg.output_dir;
+
+  // Set today's date as default for custom picker
+  $('#customDate').value = new Date().toISOString().slice(0, 10);
+
+  // Theme
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  $('#themeBtn').textContent = saved === 'dark' ? '☀' : '☾';
+}
+
+// --- Theme toggle ---
+$('#themeBtn').addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  $('#themeBtn').textContent = next === 'dark' ? '☀' : '☾';
+});
+
+// --- Date buttons ---
+$$('.btn-date').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.btn-date').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedDate = btn.dataset.date;
+  });
+});
+$('#customDate').addEventListener('change', () => {
+  $$('.btn-date').forEach(b => b.classList.remove('active'));
+  selectedDate = 'custom';
+});
+
+// --- Choose folder ---
+$('#chooseFolderBtn').addEventListener('click', async () => {
+  const res = JSON.parse(await pywebview.api.choose_folder());
+  if (res.ok) $('#outputInput').value = res.path;
+});
+
+// --- Start ---
+$('#startBtn').addEventListener('click', async () => {
+  const cookie = $('#cookieInput').value.trim();
+  if (!cookie) { toast('请先填写 Cookie', 'error'); return; }
+
+  // Save config
+  await pywebview.api.save_config(cookie, $('#outputInput').value.trim());
+
+  // Clear log
+  $('#logArea').innerHTML = '';
+  $('#statusText').textContent = '⏳ 采集中...';
+  $('#startBtn').disabled = true;
+  $('#startBtn').textContent = '⏳ 采集中...';
+
+  const dateStr = getDateStr();
+  lastDate = dateStr;
+  const res = JSON.parse(await pywebview.api.start_scrape(dateStr));
+  if (!res.ok) {
+    toast(res.error, 'error');
+    $('#startBtn').disabled = false;
+    $('#startBtn').textContent = '▶ 开始采集';
+  }
+});
+
+// --- Open output ---
+$('#openBtn').addEventListener('click', async () => {
+  if (lastDate) await pywebview.api.open_output(lastDate);
+});
+
+// --- Boot ---
+window.addEventListener('pywebviewready', init);
+</script>
+</body>
+</html>

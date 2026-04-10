@@ -1,0 +1,23 @@
+# 个人数据
+config.yaml
+raw/
+data/
+debug_*.html
+debug_*.py
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.spec
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
