@@ -2,7 +2,6 @@
 
 自动采集 [其乐 Keylol](https://keylol.com) 论坛慈善包板块的帖子正文与评论，导出为 Markdown 文件，作为后续 AI 知识库编译的原始数据源。
 
-灵感来自 [Karpathy 的 LLM Knowledge Base 方法](https://x.com/karpathy/status/2039805659525644595) —— 用 LLM 将原始数据增量编译为结构化 wiki。
 
 ## 快速开始
 
@@ -86,24 +85,5 @@ raw/keylol/
 
 ## 定时采集（可选）
 
-以管理员身份运行 `setup_task.bat`，创建每天 10:00 和 20:00 的 Windows 定时任务。
+以管理员身份运行 `setup_task.bat`，创建每天 10:00 和 20:00 的 Windows 定时任务，也可以改成自己需要的时间点
 
-## 项目规划
-
-```
-raw/              ← 爬虫产出（当前阶段）
-├── keylol/       ← 其乐论坛数据
-├── steamdb/      ← 后续：SteamDB 数据
-└── ...           ← 更多数据源
-
-wiki/             ← AI 编译产出（下一阶段）
-├── bundles/      ← 每个慈善包条目
-├── games/        ← 游戏条目（跨包汇总）
-└── insights/     ← AI 分析洞察
-
-prompts/          ← AI 编译指令
-```
-
-## License
-
-MIT
